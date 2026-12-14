@@ -45,16 +45,14 @@ class MelisDbDeployDiscoveryService extends MelisServiceManager
     {
 
         // create dbdeploy folder if not existing
+        // The delta cache holds *.sql files executed against the database: created
+        // 0755, owned by the PHP user.
         $dbDeployPath = $_SERVER['DOCUMENT_ROOT'] . '/../dbdeploy';
         if (!file_exists($dbDeployPath)) {
-            mkdir($dbDeployPath);
-            if (!is_writable($dbDeployPath) || !is_readable($dbDeployPath)) {
-                chmod($dbDeployPath, 0777);
-            }
-        } else {
-            if (!is_writable($dbDeployPath) || !is_readable($dbDeployPath)) {
-                @chmod($dbDeployPath, 0777);
-            }
+            mkdir($dbDeployPath, 0755);
+        }
+        if (!is_writable($dbDeployPath) || !is_readable($dbDeployPath)) {
+            @chmod($dbDeployPath, 0755);
         }
 
 
@@ -157,8 +155,8 @@ class MelisDbDeployDiscoveryService extends MelisServiceManager
         $deltaPath = 'dbdeploy' . $sp . self::CACHE_DELTAS_PATH . $sp;
 
         if (!file_exists($_SERVER['DOCUMENT_ROOT'] . '/../' . $deltaPath)) {
+            // 0755 — see processing().
             mkdir($_SERVER['DOCUMENT_ROOT'] . '/../' . $deltaPath, 0755);
-            chmod($_SERVER['DOCUMENT_ROOT'] . '/../' . $deltaPath, 0777);
         }
 
 
